@@ -1,0 +1,102 @@
+{
+  "total_articles": 105000,
+  "published_articles": 94651,
+  "db_size_mb": 235.59,
+  "queries": [
+    {
+      "name": "Latest published feed (page 1, 20 rows)",
+      "avg_ms": 0.099,
+      "p95_ms": 0.112,
+      "max_ms": 0.121,
+      "rows_fetched": 21,
+      "under_100ms": true,
+      "explain_query_plan": [
+        "SEARCH a USING INDEX idx_articles_status_pub_id (status=? AND published_at>?)"
+      ]
+    },
+    {
+      "name": "Category + district filter (business + surat)",
+      "avg_ms": 0.136,
+      "p95_ms": 0.232,
+      "max_ms": 0.262,
+      "rows_fetched": 21,
+      "under_100ms": true,
+      "explain_query_plan": [
+        "SEARCH a USING INDEX idx_articles_cat_dist_status_pub_id (category=? AND district=? AND status=? AND published_at>?)"
+      ]
+    },
+    {
+      "name": "Cursor page 2 (business + surat keyset seek)",
+      "avg_ms": 0.214,
+      "p95_ms": 0.237,
+      "max_ms": 0.243,
+      "rows_fetched": 21,
+      "under_100ms": true,
+      "explain_query_plan": [
+        "SEARCH a USING INDEX idx_articles_cat_dist_status_pub_id (category=? AND district=? AND status=? AND published_at>? AND published_at<?)"
+      ]
+    },
+    {
+      "name": "Most-viewed articles (views_count DESC)",
+      "avg_ms": 0.215,
+      "p95_ms": 0.255,
+      "max_ms": 0.484,
+      "rows_fetched": 21,
+      "under_100ms": true,
+      "explain_query_plan": [
+        "SEARCH a USING INDEX idx_articles_status_views_id (status=?)"
+      ]
+    },
+    {
+      "name": "Breaking news feed",
+      "avg_ms": 0.136,
+      "p95_ms": 0.171,
+      "max_ms": 0.303,
+      "rows_fetched": 21,
+      "under_100ms": true,
+      "explain_query_plan": [
+        "SEARCH a USING INDEX idx_articles_breaking_status_pub_id (is_breaking=? AND status=? AND published_at>?)"
+      ]
+    },
+    {
+      "name": "FTS5 Gujarati full-text search ('અમદાવાદ ક્રિકેટ')",
+      "avg_ms": 14.018,
+      "p95_ms": 17.827,
+      "max_ms": 19.073,
+      "rows_fetched": 21,
+      "under_100ms": true,
+      "explain_query_plan": [
+        "SCAN articles_fts VIRTUAL TABLE INDEX 0:M4",
+        "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)",
+        "USE TEMP B-TREE FOR ORDER BY"
+      ]
+    },
+    {
+      "name": "FTS5 Gujarati + relevance BM25 ('સુરત હીરા')",
+      "avg_ms": 19.133,
+      "p95_ms": 21.456,
+      "max_ms": 25.566,
+      "rows_fetched": 21,
+      "under_100ms": true,
+      "explain_query_plan": [
+        "SCAN articles_fts VIRTUAL TABLE INDEX 0:M4",
+        "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)",
+        "USE TEMP B-TREE FOR ORDER BY"
+      ]
+    },
+    {
+      "name": "Tag filter ('monsoon')",
+      "avg_ms": 10.136,
+      "p95_ms": 13.673,
+      "max_ms": 14.101,
+      "rows_fetched": 21,
+      "under_100ms": true,
+      "explain_query_plan": [
+        "SEARCH t_filter USING COVERING INDEX sqlite_autoindex_tags_1 (slug=?)",
+        "SEARCH at_filter USING COVERING INDEX idx_article_tags_tag_article (tag_id=?)",
+        "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)",
+        "USE TEMP B-TREE FOR ORDER BY"
+      ]
+    }
+  ]
+}

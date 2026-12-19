@@ -1,0 +1,228 @@
+{
+  "info": {
+    "name": "Samachar Gujarat — High-Volume Search API",
+    "description": "Collection covering auth, Gujarati FTS5 search, cursor pagination, article CRUD, and immutable audit logs.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "cursor",
+      "value": ""
+    },
+    {
+      "key": "article_id",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "System",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/health"
+          }
+        },
+        {
+          "name": "Facets (Categories & Districts)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/facets"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.access_token) pm.collectionVariables.set('token', json.access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"Admin@2026\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "Current User (/me)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Articles & Search",
+      "item": [
+        {
+          "name": "Search Gujarati FTS5 (BM25 Relevance)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/articles/search?q=અમદાવાદ&category=sports&sort_by=relevance&limit=10"
+          }
+        },
+        {
+          "name": "Filtered Feed + Cursor Page 1",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/articles/search?category=business&district=surat&sort_by=published_at&limit=20"
+          }
+        },
+        {
+          "name": "Cursor Page 2",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/articles/search?category=business&district=surat&sort_by=published_at&limit=20&cursor={{cursor}}"
+          }
+        },
+        {
+          "name": "Get Article by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/articles/{{article_id}}"
+          }
+        },
+        {
+          "name": "Create Article (Audited)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slug\": \"ahmedabad-metro-new-line-2026\",\n  \"headline_gu\": \"અમદાવાદ મેટ્રોના નવા રૂટનું સફળ પરીક્ષણ\",\n  \"headline_en\": \"Successful trial run of new Ahmedabad metro route\",\n  \"summary_gu\": \"શહેરી મુસાફરો માટે ઝડપી અને સુરક્ષિત પરિવહન સુવિધા ટૂંક સમયમાં શરૂ થશે.\",\n  \"body_gu\": \"અમદાવાદ: મેટ્રો રેલ કોર્પોરેશન દ્વારા નવા વિભાગનું સફળ પરીક્ષણ પૂર્ણ કરવામાં આવ્યું છે.\",\n  \"category\": \"politics\",\n  \"district\": \"ahmedabad\",\n  \"author\": \"રાજેશ પટેલ\",\n  \"status\": \"draft\",\n  \"is_breaking\": false,\n  \"tags\": [\n    \"gujarat\",\n    \"infrastructure\"\n  ]\n}"
+            },
+            "url": "{{base_url}}/api/v1/articles"
+          }
+        },
+        {
+          "name": "Update & Publish Article (Audited)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"published\",\n  \"is_breaking\": true\n}"
+            },
+            "url": "{{base_url}}/api/v1/articles/{{article_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Audit Logs",
+      "item": [
+        {
+          "name": "Article Audit History",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/articles/{{article_id}}/audit-history"
+          }
+        },
+        {
+          "name": "System Audit Logs (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/audit-logs?limit=50"
+          }
+        }
+      ]
+    }
+  ]
+}
